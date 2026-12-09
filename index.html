@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>MidParty - Azqra</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; }
+  body { background: #0c091d; color: #fff; max-width: 430px; margin: auto; min-height: 100vh; overflow-x: hidden; position: relative; }
+  .screen { display: none; padding: 12px; padding-bottom: 75px; min-height: 100vh; }
+  .active { display: block; }
+  .top-bar { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; font-size: 17px; font-weight: bold; }
+  .back-btn { cursor: pointer; font-size: 20px; padding-right: 10px; color: #f5b041; }
+  .btn { width: 100%; padding: 11px; margin: 6px 0; border: none; border-radius: 22px; font-weight: bold; cursor: pointer; font-size: 13px; }
+  .btn-gold { background: linear-gradient(90deg, #f5b041, #d68910); color: #000; }
+  .btn-purple { background: linear-gradient(90deg, #7d3c98, #4a235a); color: #fff; }
+  .btn-blue { background: #2471a3; color: #fff; }
+  input, select, textarea { width: 100%; padding: 10px; margin: 5px 0; border-radius: 10px; border: 1px solid #3c3366; background: #181336; color: #fff; font-size: 13px; }
+  .g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0; }
+  .g3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 8px 0; }
+  .g4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 8px 0; }
+  .card { background: #1d1742; padding: 12px; border-radius: 12px; border: 1px solid #352b6e; cursor: pointer; }
+  .modal { display: none; position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 430px; background: #181336; border-top: 2px solid #f5b041; border-radius: 20px 20px 0 0; padding: 16px; z-index: 999; max-height: 75vh; overflow-y: auto; }
+  .seats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin: 10px 0; text-align: center; }
+  .seat { background: rgba(255,255,255,0.08); border-radius: 50%; width: 50px; height: 50px; margin: auto; display: flex; align-items: center; justify-content: center; font-size: 18px; border: 1px solid #554896; cursor: pointer; }
+  .mini { display: none; position: fixed; bottom: 65px; right: 15px; background: #f5b041; color: #000; padding: 8px 14px; border-radius: 20px; font-weight: bold; font-size: 12px; z-index: 900; cursor: pointer; }
+  .nav { display: none; position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 430px; background: #151030; padding: 10px 0; justify-content: space-around; border-top: 1px solid #352b6e; font-size: 12px; z-index: 800; }
+</style>
+</head>
+<body>
+
+<div id="loginScreen" class="screen active" style="background:radial-gradient(circle at top,#2e1d63,#0c091d);">
+  <div style="display:flex;justify-content:space-between;align-items:center;">
+    <span style="font-size:11px;color:#aaa;">Azqra Platform</span>
+    <button onclick="go('feedbackScreen')" style="background:#26204d;color:#fff;border:1px solid #554896;padding:5px 12px;border-radius:15px;font-size:12px;">Feedback</button>
+  </div>
+  <div style="text-align:center;margin:35px 0 25px;">
+    <h1 style="color:#f5b041;font-size:34px;">MidParty</h1>
+    <p style="font-size:12px;color:#bbb;">By Azqra</p>
+  </div>
+  <input type="text" id="uIn" placeholder="MidParty ID / Google / Phone">
+  <input type="password" id="pIn" placeholder="Create or Enter Strong Password">
+  <button class="btn btn-gold" onclick="login()">MidParty Account Login</button>
+  <button class="btn btn-blue" onclick="login()">Google Login (Account Check)</button>
+  <button class="btn btn-purple" onclick="login()">Phone Login</button>
+</div>
+
+<div id="feedbackScreen" class="screen">
+  <div class="top-bar"><span class="back-btn" onclick="go('loginScreen')">&lt; Feedback</span></div>
+  <select><option>Add Problems</option><option>Suggestions</option><option>Recharge/Wallet</option><option>Others</option></select>
+  <textarea rows="4" placeholder="Write your problem..."></textarea>
+  <input type="text" placeholder="Your Contact (Phone/Email)">
+  <button class="btn btn-gold" onclick="alert('Feedback Submitted to Azqra!');go('loginScreen');">Submit</button>
+</div>
+<div id="lobbyScreen" class="screen">
+  <div class="top-bar">
+    <div>
+      <span onclick="go('lobbyScreen')" style="color:#f5b041;cursor:pointer;margin-right:14px;border-bottom:2px solid #f5b041;">Lobby</span>
+      <span onclick="go('broadcastScreen')" style="color:#aaa;cursor:pointer;">Broadcast</span>
+    </div>
+    <div>
+      <span onclick="go('searchScreen')" style="cursor:pointer;margin-right:14px;">🔍</span>
+      <span onclick="go('mailScreen')" style="cursor:pointer;">✉️</span>
+    </div>
+  </div>
+  <div id="bannerBox" style="background:linear-gradient(135deg,#6c3483,#1f618d);padding:26px 15px;border-radius:14px;text-align:center;margin:8px 0;font-weight:bold;border:1px solid #f5b041;">🎉 MidParty Official Update</div>
+  <div class="g3" style="text-align:center;">
+    <div class="card" onclick="rank('Ranking (Monthly)')">🏆<br><small>Ranking</small></div>
+    <div class="card" onclick="rank('Top Relation (CP/Bro/Sis)')">❤️<br><small>Top Relation</small></div>
+    <div class="card" onclick="rank('Top Family (Monthly)')">🛡️<br><small>Family</small></div>
+    <div class="card" onclick="rank('Top Agency (Monthly)')">🏢<br><small>Top Agency</small></div>
+    <div class="card" onclick="rank('Top Recharge (Monthly)')">💎<br><small>Top Recharge</small></div>
+    <div class="card" onclick="rank('Top in Room (Monthly)')">👑<br><small>Top in Room</small></div>
+  </div>
+  <div class="g2">
+    <div class="card" onclick="room('MidParty Official Service','MP0001')"><b>1. Official Service</b><br><small style="color:#f5b041;">ID: MP0001</small></div>
+    <div class="card" onclick="room('My Party Room','MP1001')"><b>2. My Room</b><br><small style="color:#f5b041;">ID: MP1001</small></div>
+    <div class="card" onclick="room('My Agency Room','AG1001')"><b>3. My Agency</b><br><small style="color:#f5b041;">ID: AG1001</small></div>
+    <div class="card" onclick="room('Banner Set Room','BN1001')"><b>4. Banner Set</b><br><small style="color:#f5b041;">1-Day Banner</small></div>
+  </div>
+</div>
+
+<div id="broadcastScreen" class="screen">
+  <div class="top-bar"><span class="back-btn" onclick="go('lobbyScreen')">&lt; Broadcast History</span></div>
+  <div style="user-select:none;-webkit-user-select:none;">
+    <div class="card" style="margin-bottom:8px;"><b>👤 Azqra Official:</b> Welcome to MidParty!</div>
+    <div class="card"><b>👤 MidParty Team:</b> Monthly Event is now live!</div>
+  </div>
+</div>
+
+<div id="searchScreen" class="screen" style="background:#fff;color:#000;">
+  <div class="top-bar"><span class="back-btn" onclick="go('lobbyScreen')" style="color:#000;">&lt; Search</span></div>
+  <div style="display:flex;gap:6px;">
+    <input type="text" id="sBox" placeholder="Room, User, or Agency ID" style="background:#eee;color:#000;">
+    <button onclick="addH()" style="padding:0 14px;border-radius:10px;border:none;background:#6c3483;color:#fff;">Search</button>
+  </div>
+  <div style="display:flex;justify-content:space-between;margin:10px 0;font-size:13px;color:#555;">
+    <span>History</span><span onclick="document.getElementById('hList').innerHTML=''" style="color:red;cursor:pointer;">🗑️ Clear</span>
+  </div>
+  <div id="hList" style="font-size:13px;margin-bottom:10px;">• MP0001 (Official Service)</div>
+  <div style="display:flex;justify-content:space-around;border-bottom:2px solid #eee;padding-bottom:6px;font-weight:bold;"><span>Room</span><span>User</span><span>Agency</span></div>
+  <div onclick="room('MidParty Official Service','MP0001')" style="padding:12px;border-bottom:1px solid #eee;cursor:pointer;"><b>MidParty Official</b> (ID: MP0001) — Tap to Enter</div>
+</div>
+
+<div id="mailScreen" class="screen" style="background:#0a1931;">
+  <div class="top-bar"><span class="back-btn" onclick="go('lobbyScreen')">&lt; Mail</span></div>
+  <div class="card" style="margin-bottom:8px;"><b>📩 Service:</b> Welcome to Azqra MidParty!</div>
+  <div class="card" style="margin-bottom:8px;"><b>🎁 Gifts:</b> No pending gifts.</div>
+  <div class="card">
+    <b>🎟️ 12-Digit Redeem Code</b>
+    <input type="text" id="rIn" maxlength="12" placeholder="Enter 12-Digit Code">
+    <button class="btn btn-gold" onclick="redeem()">Redeem</button>
+  </div>
+</div>
+
+<div id="roomTabScreen" class="screen">
+  <div class="top-bar"><span class="back-btn" onclick="go('lobbyScreen')">&lt; Rooms</span></div>
+  <div class="g4" style="text-align:center;font-size:12px;">
+    <div class="card" style="background:#f5b041;color:#000;font-weight:bold;">New</div>
+    <div class="card">Hot</div>
+    <div class="card" onclick="alert('BR Rank: Update Coming!')">BR Rank</div>
+    <div class="card" onclick="alert('CS Rank: Update Coming!')">CS Rank</div>
+  </div>
+  <div class="card" onclick="room('Azqra VIP Lounge','MP2001')"><b>🔥 Azqra VIP Lounge</b><br><small>ID: MP2001 | Online: 25</small></div>
+</div>
+
+<div id="gameScreen" class="screen">
+  <div class="top-bar"><span class="back-btn" onclick="go('lobbyScreen')">&lt; Games</span><span style="color:#f5b041;font-size:13px;">🪙 1000</span></div>
+  <div class="g3" style="text-align:center;">
+    <div class="card" onclick="alert('MidParty Cards')">🃏<br><small>Cards</small></div>
+    <div class="card" onclick="alert('Azqra Spin')">🎰<br><small>Spin</small></div>
+    <div class="card" onclick="alert('Dice Roll')">🎲<br><small>Dice</small></div>
+  </div>
+</div>
+
+<div id="momentScreen" class="screen">
+  <div class="top-bar"><span class="back-btn" onclick="go('lobbyScreen')">&lt; Moment</span></div>
+  <div id="mFeed">
+    <div class="card" style="margin-bottom:8px;">
+      <b>👤 MidParty Host</b><p style="margin:6px 0;font-size:13px;">Enjoy voice chat and games on MidParty!</p>
+      <span onclick="this.innerText='👍 Liked (1)'" style="color:#f5b041;cursor:pointer;font-size:12px;">👍 Like (0)</span>
+    </div>
+  </div>
+  <button onclick="postM()" style="position:fixed;bottom:80px;right:20px;width:48px;height:48px;border-radius:50%;background:#8e44ad;color:#fff;border:none;font-size:20px;">📝</button>
+</div>
+
+<div id="mffScreen" class="screen">
+  <div class="top-bar"><span class="back-btn" onclick="go('lobbyScreen')">&lt; M.F.F</span></div>
+  <div class="card" style="margin-bottom:8px;"><b>👤 Friend 1:</b> Hello! Join my room.</div>
+  <div class="card"><b>👤 Friend 2:</b> Ready to play?</div>
+</div>
+
+<div id="meScreen" class="screen">
+  <div class="top-bar"><span class="back-btn" onclick="go('lobbyScreen')">&lt; Profile</span></div>
+  <div class="card" style="display:flex;justify-content:space-between;align-items:center;">
+    <div><b>MidParty Player</b><br><small style="color:#f5b041;">ID: MP1001</small></div><span>&gt;</span>
+  </div>
+  <div class="g3" style="text-align:center;">
+    <div class="card"><b>10</b><br><small>Follow</small></div>
+    <div class="card"><b>5</b><br><small>Fans</small></div>
+    <div class="card"><b>20</b><br><small>Visitors</small></div>
+  </div>
+  <div class="g2"><button class="btn btn-purple">👑 VIP</button><button class="btn btn-gold">💎 SVIP</button></div>
+  <div class="card" style="background:linear-gradient(90deg,#b7950b,#7d6608);display:flex;justify-content:space-between;"><b>💰 Wallet</b><b>🪙 1000 &gt;</b></div>
+  <div class="g2"><div class="card" style="text-align:center;">🏪 Store</div><div class="card" style="text-align:center;">🎒 Backpack</div></div>
+  <div class="card" style="text-align:center;">🎙️ Host Center</div>
+  <div class="g3" style="text-align:center;"><div class="card">❤️ CP</div><div class="card">🛡️ Family</div><div class="card">🐼 Pet</div></div>
+  <div class="card" style="margin-top:6px;">🏅 Level &nbsp;|&nbsp; 🎖️ Medal &nbsp;|&nbsp; <span onclick="go('loginScreen')" style="color:#ff7675;cursor:pointer;">⚙️ Logout</span></div>
+</div>
+
+<div id="rankScreen" class="screen">
+  <div class="top-bar"><span class="back-btn" onclick="go('lobbyScreen')">&lt; <span id="rTitle">Rank</span></span></div>
+  <div class="card" style="margin-bottom:8px;"><b>🥇 1. Player One</b> (Monthly Top)</div>
+  <div class="card"><b>🥈 2. Player Two</b></div>
+</div>
+<div id="partyRoomScreen" class="screen" style="background:radial-gradient(circle,#2a1859,#090617);">
+  <div class="top-bar">
+    <div onclick="mod('rMod')" style="cursor:pointer;"><span id="rName">MidParty Room</span> <small style="color:#f5b041;">(<span id="rId">MP1001</span>)</small></div>
+    <div><span onclick="mod('sMod')" style="cursor:pointer;margin-right:12px;">📤</span><span onclick="mod('eMod')" style="cursor:pointer;">⏻</span></div>
+  </div>
+  <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:8px;">
+    <span onclick="mod('cModBox')" style="background:#261d52;padding:4px 10px;border-radius:15px;color:#f5b041;cursor:pointer;">🏆 1.50M &gt;</span>
+    <span onclick="mod('oMod')" style="background:#261d52;padding:4px 10px;border-radius:15px;cursor:pointer;">👥 25</span>
+  </div>
+  <div class="seats">
+    <div class="seat" onclick="sit()">👑</div><div class="seat" onclick="sit()">🛋️</div><div class="seat" onclick="sit()">🛋️</div><div class="seat" onclick="sit()">🛋️</div><div class="seat" onclick="sit()">🛋️</div>
+    <div class="seat" onclick="sit()">🛋️</div><div class="seat" onclick="sit()">🛋️</div><div class="seat" onclick="sit()">🛋️</div><div class="seat" onclick="sit()">🛋️</div><div class="seat" onclick="sit()">🛋️</div>
+  </div>
+  <div style="display:flex;justify-content:flex-end;gap:8px;margin:6px 0;">
+    <span onclick="mod('tMod')" style="background:#261d52;padding:6px 10px;border-radius:12px;cursor:pointer;">🧰 Lv.1</span>
+    <span onclick="mod('pMod')" style="background:#261d52;padding:6px 10px;border-radius:12px;cursor:pointer;">🐼 Pet</span>
+    <span onclick="go('gameScreen')" style="background:#261d52;padding:6px 10px;border-radius:12px;cursor:pointer;">🎮 Game</span>
+  </div>
+  <div style="display:flex;justify-content:space-between;margin-top:6px;font-size:13px;font-weight:bold;">
+    <div><span style="color:#f5b041;margin-right:10px;">All</span><span style="color:#aaa;margin-right:10px;">Chat</span><span style="color:#aaa;">Gifts</span></div>
+    <span onclick="exp()" style="cursor:pointer;padding:2px 8px;background:#261d52;border-radius:8px;">^</span>
+  </div>
+  <div id="cBox" style="background:rgba(0,0,0,0.4);height:125px;overflow-y:auto;padding:8px;border-radius:10px;margin:6px 0;font-size:12px;">
+    <div style="color:#85c1e9;">Welcome to MidParty by Azqra. Please respect each other and talk politely.</div>
+  </div>
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;">
+    <button onclick="say()" style="background:#261d52;color:#fff;border:none;padding:8px 12px;border-radius:15px;">💬 Say...</button>
+    <span onclick="this.innerText=this.innerText==='🔊'?'🔇':'🔊'" style="cursor:pointer;font-size:18px;">🔊</span>
+    <span id="micB" onclick="this.innerText=this.innerText==='🎙️'?'🔇':'🎙️'" style="display:none;cursor:pointer;font-size:18px;">🎙️</span>
+    <span onclick="alert('MidParty Emoji Panel')" style="cursor:pointer;font-size:18px;">😊</span>
+    <span onclick="go('mffScreen')" style="cursor:pointer;font-size:18px;">✉️</span>
+    <span onclick="mod('mMod')" style="cursor:pointer;font-size:18px;">🎛️</span>
+    <span onclick="mod('gMod')" style="cursor:pointer;font-size:22px;">🎁</span>
+  </div>
+</div>
+
+<div id="bg" onclick="cMod()" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.6);z-index:990;"></div>
+<div id="rMod" class="modal"><h3>Room Profile</h3><p style="margin:8px 0;">Notice: Welcome to MidParty!</p><div class="card" style="background:#7d3c98;text-align:center;" onclick="alert('MidParty Room Reward Event!')">🏆 Room Reward Event (?)</div></div>
+<div id="sMod" class="modal"><h3>Share Room</h3><p>Invite your MidParty Friends</p></div>
+<div id="eMod" class="modal"><button class="btn btn-purple" onclick="minR()">↙️ Minimize</button><button class="btn btn-gold" onclick="extR()">❌ Exit Room</button></div>
+<div id="oMod" class="modal"><h3>Online Users</h3><p>1. MidParty Player (ID: MP1001)</p></div>
+<div id="cModBox" class="modal"><h3>Contribution (Daily/Weekly/Monthly)</h3><p>🥇 TOP 1: Player One - 5000</p></div>
+<div id="tMod" class="modal"><h3>MidParty Treasure Chest</h3><p>Level 1 Progress: 50000 / 300000</p></div>
+<div id="pMod" class="modal"><h3>Room Pets</h3><p>No Pets active in room.</p></div>
+<div id="mMod" class="modal"><h3>More Tools</h3><button class="btn btn-blue" onclick="document.getElementById('cBox').innerHTML='';cMod();">Clear Msg</button></div>
+<div id="gMod" class="modal"><h3>Send Gift</h3><div class="g4" style="text-align:center;font-size:12px;"><div class="card">🍀<br>1</div><div class="card">💐<br>4999</div><div class="card">🏰<br>9999</div><div class="card">🦁<br>49999</div></div><button class="btn btn-gold" onclick="gift()">Send</button></div>
+
+<div id="miniP" class="mini" onclick="resR()">🎙️ In Room: <span id="mName"></span></div>
+
+<div id="bNav" class="nav">
+  <span onclick="go('roomTabScreen')" style="cursor:pointer;text-align:center;">🎤<br>Room</span>
+  <span onclick="go('gameScreen')" style="cursor:pointer;text-align:center;">🎮<br>Game</span>
+  <span onclick="go('momentScreen')" style="cursor:pointer;text-align:center;">🪐<br>Moment</span>
+  <span onclick="go('mffScreen')" style="cursor:pointer;text-align:center;">💬<br>M.F.F</span>
+  <span onclick="go('meScreen')" style="cursor:pointer;text-align:center;">👤<br>Me</span>
+</div>
+
+<script>
+  let curR = "";
+  function go(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    document.getElementById('bNav').style.display = ['loginScreen','feedbackScreen','partyRoomScreen'].includes(id) ? 'none' : 'flex';
+  }
+  function login() { if(!document.getElementById('uIn').value){alert('Enter ID/Phone');return;} go('lobbyScreen'); }
+  function rank(t) { document.getElementById('rTitle').innerText = t; go('rankScreen'); }
+  function addH() { let v = document.getElementById('sBox').value; if(v) document.getElementById('hList').innerHTML += `<div>• ${v}</div>`; }
+  function redeem() { alert(document.getElementById('rIn').value.length===12 ? 'Gift Redeemed!' : 'Enter 12-Digit Code'); }
+  function postM() { let t = prompt('Write Moment:'); if(t) document.getElementById('mFeed').innerHTML = `<div class="card" style="margin-bottom:8px;"><b>👤 MidParty Player</b><p style="margin:6px 0;font-size:13px;">${t}</p></div>` + document.getElementById('mFeed').innerHTML; }
+  function room(n, id) { curR = n; document.getElementById('miniP').style.display='none'; document.getElementById('rName').innerText=n; document.getElementById('rId').innerText=id; go('partyRoomScreen'); }
+  function minR() { cMod(); document.getElementById('mName').innerText=curR; document.getElementById('miniP').style.display='block'; go('lobbyScreen'); }
+  function resR() { document.getElementById('miniP').style.display='none'; go('partyRoomScreen'); }
+  function extR() { cMod(); curR=""; document.getElementById('miniP').style.display='none'; go('lobbyScreen'); }
+  function sit() { document.getElementById('micB').style.display='inline'; alert('Mic Active!'); }
+  function exp() { let b = document.getElementById('cBox'); b.style.height = b.style.height==='210px'?'125px':'210px'; }
+  function say() { let m = prompt('Message:'); if(m) document.getElementById('cBox').innerHTML += `<div><b>Player:</b> ${m}</div>`; }
+  function gift() { cMod(); document.getElementById('cBox').innerHTML += `<div style="color:#f5b041;">🎁 Player sent a Gift!</div>`; }
+  function mod(id) { cMod(); document.getElementById('bg').style.display='block'; document.getElementById(id).style.display='block'; }
+  function cMod() { document.getElementById('bg').style.display='none'; document.querySelectorAll('.modal').forEach(m => m.style.display='none'); }
+  const bList = ["🎉 MidParty Official Update", "💎 Monthly Top Recharge Event!", "👑 Azqra Official Room Live"];
+  let idx = 0; setInterval(() => { idx=(idx+1)%bList.length; let e=document.getElementById('bannerBox'); if(e) e.innerText=bList[idx]; }, 3000);
+</script>
+</body>
+</html>
